@@ -11,6 +11,7 @@
     <link rel="icon" href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-32x32.png"
         sizes="32x32">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
   <title>Đồng hồ đa năng</title>
   <style>
     :root {
@@ -368,7 +369,9 @@
     max-height: 300px; /* chỉnh kích thước cho to vừa ý */
   }
   </style>
+
 </head>
+
 
 <body>
   <header class="site-header">
@@ -386,6 +389,23 @@
         </div>
       </nav>
       <button class="menu-toggle" id="menuToggle">☰</button>
+      <script>
+  const menuToggle = document.getElementById("menuToggle");
+  const mainNav = document.getElementById("mainNav");
+
+  menuToggle.addEventListener("click", () => {
+    mainNav.classList.toggle("open");
+  });
+
+  // xử lý dropdown trong mobile
+  const dropdown = document.querySelector(".dropdown > a");
+  dropdown.addEventListener("click", (e) => {
+    if (window.innerWidth <= 768) {
+      e.preventDefault();
+      dropdown.parentElement.classList.toggle("open");
+    }
+  });
+</script>
     </div>
   </header>
 
