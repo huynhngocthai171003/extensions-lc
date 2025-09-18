@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="apple-touch-icon"
+        href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-180x180.png">
+    <link rel="icon" href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-192x192.png"
+        sizes="192x192">
+    <link rel="icon" href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-32x32.png"
+        sizes="32x32">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <title>Vòng quay may mắn</title>
+  <style>
+    :root {
+      --primary: #111827;
+      /* text/outline đen đậm */
+      --secondary: #10b981;
+      /* xanh ngọc */
+      --accent: #b4ff00;
+      /* xanh neon làm điểm nhấn */
+      --text: #111827;
+      /* xám đậm */
+      --bg: #f9fafb;
+      /* nền sáng */
+      --white: #ffffff;
+    }
+
+    /* Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--white);
+      padding: 16px 24px;
+      border-bottom: 2px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .site-header .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo img {
+      max-height: 48px
+    }
+
+    .nav {
+      display: flex;
+      gap: 24px
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .nav a:hover {
+      color: var(--accent)
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: relative
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--white);
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      display: none;
+      flex-direction: column;
+      min-width: 180px;
+      padding: 8px 0;
+    }
+
+    .dropdown-menu a {
+      padding: 10px 20px;
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .dropdown-menu a:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .dropdown:hover .dropdown-menu {
+      display: flex
+    }
+
+    /* Layout */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: flex-start;
+    }
+
+    @media(max-width:900px) {
+      .wrap {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* Card trái */
+    .card {
+      background: var(--white);
+      padding: 32px;
+      border-radius: 16px;
+      border: 2px solid var(--primary);
+    }
+
+    h1 {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    p {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .controls textarea {
+      width: 100%;
+      min-height: 140px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      padding: 14px;
+      font-size: 15px;
+      outline: none;
+      transition: .2s;
+    }
+
+    .controls textarea:focus {
+      border-color: var(--accent);
+      background: #fafff0;
+    }
+
+    /* Button */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px
+    }
+
+    .btn {
+      border: 2px solid var(--primary);
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s;
+      font-size: 15px;
+      background: var(--white);
+      color: var(--primary);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn.primary:hover {
+      background: var(--primary);
+      color: var(--accent);
+    }
+
+    .btn.secondary:hover {
+      background: #f3f4f6;
+    }
+
+    /* Danh sách tên */
+    .list {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--white);
+      border: 2px solid var(--primary);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .pill:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      text-align: center;
+      position: relative
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1/1;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--primary);
+    }
+
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-top: 30px solid var(--accent);
+    }
+
+    /* Winner box */
+    .winner {
+      margin-top: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 2px solid var(--secondary);
+      background: #ecfdf5;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .winner-icon {
+      width: 60px;
+      height: auto
+    }
+
+    /* Badge tròn */
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 700;
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--primary);
+    }
+
+    /* Menu mobile */
+    .menu-toggle {
+      display: none;
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    @media(max-width:768px) {
+      .nav {
+        display: none;
+        flex-direction: column;
+        background: var(--white);
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 220px;
+        border-radius: 8px;
+        border: 2px solid var(--primary);
+        padding: 12px 0;
+      }
+
+      .nav a,
+      .dropdown>a {
+        padding: 10px 16px;
+        display: block;
+      }
+
+      .dropdown-menu {
+        position: static;
+        border: none;
+        display: none;
+        background: var(--bg);
+      }
+
+      .dropdown.open .dropdown-menu {
+        display: block
+      }
+
+      .menu-toggle {
+        display: block
+      }
+    }
+
+    .nav.open {
+      display: flex
+    }
+
+    /* Popup modal */
+    .modal {
+      display: none;
+      /* ẩn mặc định */
+      position: fixed;
+      z-index: 200;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--white);
+      padding: 30px;
+      border-radius: 16px;
+      border: 3px solid var(--primary);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      animation: popupAnim .4s ease;
+    }
+
+    .modal-content h2 {
+      margin: 16px 0 8px;
+      color: var(--primary);
+    }
+
+    .modal-content p {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    @keyframes popupAnim {
+      from {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+      .decor-left, .decor-right {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: -1; /* cho nằm sau giao diện chính */
+    opacity: 0.9;
+  }
+
+  .decor-left {
+    left: 20px;
+  }
+
+  .decor-right {
+    right: 20px;
+  }
+
+  .decor-left img, .decor-right img {
+    max-height: 300px; /* chỉnh kích thước cho to vừa ý */
+  }
+
+  </style>
+
+</head>
+
+<body>
+ <header class="site-header">
+    <div class="container">
+      <div class="logo"><img src="../img/logo/logo1.png" alt="" width="170px"></div>
+      <nav class="nav" id="mainNav">
+        <a href="../index.html">Đồng hồ</a>
+        <div class="dropdown">
+          <a href="#">Ngẫu nhiên ▾</a>
+          <div class="dropdown-menu">
+            <a href="#">Đua Leco</a>
+            <a href="../html/random.html">Vòng quay</a>
+
+          </div>
+        </div>
+        <!-- <a href="#">Contact</a>
+        <a href="#">Courses</a> -->
+      </nav>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+  </header>
+
+
+  <div class="wrap">
+    <!-- Cột trái -->
+    <section class="card">
+      <h1>Vòng quay ngẫu nhiên</h1>
+      <p>Nhập tên người chơi vào bên dưới để tham gia quay thưởng.</p>
+      <div class="controls">
+        <textarea id="nameInput" placeholder="VD: An&#10;Bình&#10;Châu..."></textarea>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="updateBtn">Cập nhật</button>
+        <button class="btn secondary" id="shuffleBtn">Trộn</button>
+        <button class="btn secondary" id="clearBtn">Xoá</button>
+      </div>
+      <div class="list" id="pillList"></div>
+    </section>
+
+    <!-- Cột phải -->
+    <section class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="1000" height="1000"></canvas>
+
+      <div class="row" style="justify-content:center; margin-top:16px">
+        <button class="btn primary" id="spinBtn">🎡 Quay</button>
+        <button class="btn secondary" id="removeWinnerBtn">Loại người trúng</button>
+        <button class="btn secondary" id="resetBtn">Hoàn tác</button>
+      </div>
+      <div id="winnerModal" class="modal">
+        <div class="modal-content">
+          <span class="close-btn" id="closeModal">&times;</span>
+          <img src="../img/logo/leco speak.png" alt="winner icon" class="winner-icon" style="width: 200px; height: auto;">
+          <h2>🎉 Người được chọn 🎉</h2>
+          <p id="winnerNamePopup">Ai đây?</p>
+        </div>
+      </div>
+    </section>
+     <div class="decor-left">
+  <img src="../img/masco/Asset 4.png" alt="Mascot trái">
+</div>
+<div class="decor-right">
+  <img src="../img/masco/Asset 6.png" alt="Mascot phải">
+</div>
+  </div>
+
+  <script>
+    (function () {
+      /*** Trạng thái ***/
+      const state = {
+        names: [],
+        removed: [],
+        colors: [],
+        rotation: 0,
+        spinning: false,
+        rng: crypto.getRandomValues(new Uint32Array(1))[0] ^ Date.now()
+      };
+
+      /** Góc cố định của mũi tên trên màn hình: TOP (nhọn xuống) = -π/2 */
+      const ALPHA = -Math.PI / 2; // vị trí mũi tên
+
+      /*** DOM ***/
+      const ta = document.getElementById('nameInput');
+      const pillList = document.getElementById('pillList');
+      const canvas = document.getElementById('wheel');
+      const ctx = canvas.getContext('2d');
+      const spinBtn = document.getElementById('spinBtn');
+      const winnerBox = document.getElementById('winner');
+
+      /*** Utils ***/
+      const save = () => localStorage.setItem('spin_names', JSON.stringify(state.names));
+      const load = () => {
+        try { const arr = JSON.parse(localStorage.getItem('spin_names') || '[]'); if (Array.isArray(arr)) return arr; } catch (e) { }
+        return [];
+      }
+      const seedRand = (function () {
+        let s = state.rng >>> 0;
+        return function () { // xorshift32
+          s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) / 4294967296);
+        };
+      })();
+
+      function pickColors(n) {
+        const cols = [];
+        for (let i = 0; i < n; i++) {
+          const h = (i * 360 / n + 20 + 180 * seedRand()) % 360;
+          const s = 62 + Math.floor(20 * seedRand());
+          const l = 45 + Math.floor(10 * seedRand());
+          cols.push(`hsl(${h} ${s}% ${l}%)`);
+        }
+        return cols;
+      }
+
+      function parseInput(text) {
+        return Array.from(new Set(
+          text.split(/\n|,/g)
+            .map(s => s.trim())
+            .filter(Boolean)
+        ));
+      }
+
+      function renderPills() {
+        pillList.innerHTML = '';
+        if (state.names.length === 0) { pillList.innerHTML = '<span class="muted">(trống)</span>'; return; }
+        state.names.forEach(n => {
+          const el = document.createElement('div');
+          el.className = 'pill'; el.textContent = n; pillList.appendChild(el);
+        });
+      }
+
+      function drawWheel() {
+        const { names, rotation, colors } = state;
+        const N = names.length;
+        const W = canvas.width, H = canvas.height; const R = Math.min(W, H) / 2 - 8;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(rotation);
+
+        if (N === 0) {
+          ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.textAlign = 'center'; ctx.font = 'bold 42px system-ui';
+          ctx.fillText('Không có tên', 0, 8);
+          ctx.restore(); return;
+        }
+        const step = Math.PI * 2 / N;
+        for (let i = 0; i < N; i++) {
+          const a0 = i * step, a1 = (i + 1) * step;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, R, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = colors[i % colors.length] || '#888';
+          ctx.fill();
+
+          // vẽ nhãn
+          ctx.save();
+          const mid = a0 + step / 2;
+          ctx.rotate(mid);
+          ctx.translate(R * 0.72, 0);
+          ctx.rotate(Math.PI / 2);
+          ctx.fillStyle = '#0b1220';
+          ctx.font = `600 ${Math.max(18, Math.min(34, Math.floor(420 / N)))}px system-ui`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const label = (names[i].length > 22) ? names[i].slice(0, 20) + '…' : names[i];
+          wrapFillText(ctx, label, 0, 0, R * 0.5, 1.2);
+          ctx.restore();
+        }
+
+        // tâm
+        ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke();
+        ctx.restore();
+      }
+
+      function wrapFillText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = ''; let ly = y; let lines = 0;
+        for (let n = 0; n < words.length; n++) {
+          const test = line + words[n] + ' ';
+          if (ctx.measureText(test).width > maxWidth && n > 0) {
+            ctx.fillText(line, x, ly); line = words[n] + ' '; ly += ctx.measureText('M').width * lineHeight; lines++;
+          } else {
+            line = test;
+          }
+        }
+        ctx.fillText(line, x, ly);
+        return lines + 1;
+      }
+
+      function setWinner(name){
+  if(name){
+    document.getElementById("winnerNamePopup").textContent = name;
+    document.getElementById("winnerModal").style.display = "flex";
+  }
+}
+// Đóng popup
+document.getElementById("closeModal").onclick = () => {
+  document.getElementById("winnerModal").style.display = "none";
+};
+window.onclick = (e) => {
+  if(e.target.id === "winnerModal"){
+    document.getElementById("winnerModal").style.display = "none";
+  }
+};
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
+      }
+
+      /*** Xoay vòng ***/
+      function spin() {
+        if (state.spinning) return;
+        const N = state.names.length;
+        if (N < 2) { alert('Cần ít nhất 2 tên để quay.'); return; }
+
+        // Chọn ngẫu nhiên 1 segment + vị trí bên trong segment
+        const idx = Math.floor(seedRand() * N);
+        const step = Math.PI * 2 / N;
+        const segStart = idx * step;
+        const segEnd = (idx + 1) * step;
+        const targetInSeg = segStart + (segEnd - segStart) * seedRand(); // theta
+
+        const current = state.rotation % (Math.PI * 2);
+        const spins = 6 + Math.floor(seedRand() * 3); // 6-8 vòng
+        // Quay sao cho (theta + rotationCuoi) = ALPHA (vị trí mũi tên)
+        let target = (Math.PI * 2) * spins + (ALPHA - current - targetInSeg);
+
+        const startTime = performance.now();
+        const duration = 5000 + Math.floor(seedRand() * 1200); // 5-6.2s
+        state.spinning = true;
+
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+        function frame(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = easeOutCubic(t);
+          state.rotation = current + target * eased;
+          drawWheel();
+          if (t < 1) { requestAnimationFrame(frame); }
+          else {
+            state.rotation = current + target; drawWheel();
+            const step = Math.PI * 2 / N;
+            // Tính index dưới mũi tên: theta = (ALPHA - rotation) mod 2π
+            const landedAngle = ((ALPHA - state.rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const landedIdx = Math.floor(landedAngle / step);
+            const winner = state.names[landedIdx];
+            setWinner(winner);
+            lastWinnerIdx = landedIdx;
+            state.spinning = false;
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      let lastWinnerIdx = -1;
+
+      /*** Sự kiện ***/
+      document.getElementById('updateBtn').addEventListener('click', () => {
+        const arr = parseInput(ta.value);
+        state.names = arr; state.removed = [];
+        state.colors = pickColors(arr.length);
+        save(); renderPills(); setWinner(''); drawWheel();
+      });
+
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        // Fisher-Yates
+        for (let i = state.names.length - 1; i > 0; i--) {
+          const j = Math.floor(seedRand() * (i + 1));
+          [state.names[i], state.names[j]] = [state.names[j], state.names[i]];
+        }
+        state.colors = pickColors(state.names.length);
+        save(); renderPills(); drawWheel();
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        if (confirm('Xoá toàn bộ danh sách?')) {
+          state.names = []; state.removed = []; ta.value = ''; save(); renderPills(); drawWheel(); setWinner('');
+        }
+      });
+
+      document.getElementById('removeWinnerBtn').addEventListener('click', () => {
+        if (lastWinnerIdx < 0 || state.names.length === 0) return;
+        const removed = state.names.splice(lastWinnerIdx, 1)[0];
+        state.removed.push(removed);
+        save(); renderPills(); drawWheel(); setWinner('Đã loại: ' + removed);
+        lastWinnerIdx = -1;
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        if (state.removed.length === 0) return;
+        state.names = state.names.concat(state.removed); state.removed = [];
+        state.colors = pickColors(state.names.length);
+        save(); renderPills(); drawWheel(); setWinner('');
+      });
+
+      spinBtn.addEventListener('click', spin);
+
+      // Khởi tạo
+      const loaded = load();
+      if (loaded.length) {
+        state.names = loaded; state.colors = pickColors(loaded.length);
+        ta.value = loaded.join('\n');
+      }
+      renderPills(); drawWheel();
+    })();
+  </script>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+    const dropdown = document.querySelector(".dropdown");
+
+    menuToggle.addEventListener("click", () => {
+      mainNav.classList.toggle("open");
+    });
+
+    // Bấm vào About để mở submenu trên mobile
+    dropdown.querySelector("a").addEventListener("click", (e) => {
+      if (window.innerWidth <= 768) {
+        e.preventDefault();
+        dropdown.classList.toggle("open");
+      }
+    });
+  </script>
+
+</body>
+
+</html>

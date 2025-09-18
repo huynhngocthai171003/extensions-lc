@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="apple-touch-icon"
+        href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-180x180.png">
+    <link rel="icon" href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-192x192.png"
+        sizes="192x192">
+    <link rel="icon" href="https://letscode.edu.vn/wp-content/themes/letscode/assets/lc-favicon-32x32.png"
+        sizes="32x32">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <title>Đồng hồ đa năng</title>
+  <style>
+    :root {
+      --primary: #111827;
+      --secondary: #10b981;
+      --accent: #b4ff00;
+      --text: #111827;
+      --bg: #f9fafb;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--white);
+      padding: 16px 24px;
+      border-bottom: 2px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .site-header .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo img {
+      max-height: 48px
+    }
+
+    .nav {
+      display: flex;
+      gap: 24px
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .nav a:hover {
+      color: var(--accent)
+    }
+
+    .dropdown {
+      position: relative
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--white);
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      display: none;
+      flex-direction: column;
+      min-width: 180px;
+      padding: 8px 0;
+    }
+
+    .dropdown-menu a {
+      padding: 10px 20px;
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .dropdown-menu a:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .dropdown:hover .dropdown-menu {
+      display: flex
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 40px;
+    }
+
+    @media(max-width:900px) {
+      .wrap {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: var(--white);
+      padding: 24px;
+      border-radius: 16px;
+      border: 2px solid var(--primary);
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    /* Kết quả */
+    .display-box {
+      font-size: 80px;
+      font-weight: bold;
+      text-align: center;
+      padding: 40px;
+      border: 4px solid var(--primary);
+      border-radius: 20px;
+      background: #fff;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tabs */
+    .tab-btn {
+      width: 100%;
+      padding: 10px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .controls {
+      margin-top: 20px;
+    }
+
+    input[type="time"],
+    input[type="number"] {
+      padding: 8px;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .btn {
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      margin: 4px;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+    }
+
+    /* Menu mobile */
+    .menu-toggle {
+      display: none;
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    @media(max-width:768px) {
+      .nav {
+        display: none;
+        flex-direction: column;
+        background: var(--white);
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 220px;
+        border-radius: 8px;
+        border: 2px solid var(--primary);
+        padding: 12px 0;
+      }
+
+      .nav a,
+      .dropdown>a {
+        padding: 10px 16px;
+        display: block;
+      }
+
+      .dropdown-menu {
+        position: static;
+        border: none;
+        display: none;
+        background: var(--bg);
+      }
+
+      .dropdown.open .dropdown-menu {
+        display: block
+      }
+
+      .menu-toggle {
+        display: block
+      }
+    }
+
+    .nav.open {
+      display: flex
+    }
+
+    .circle-timer {
+      position: relative;
+      width: 300px;
+      /* tăng kích thước */
+      height: 300px;
+      margin: 0 auto;
+      background: var(--accent);
+      /* nền xanh neon */
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 5px solid var(--primary);
+      /* viền đậm */
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+      /* đổ bóng nhẹ */
+    }
+
+    .circle-text {
+      font-size: 48px;
+      /* chữ to hơn */
+      font-weight: 800;
+      color: var(--primary);
+      /* màu chữ đậm */
+      background: #fff;
+      /* nền trắng cho text nổi bật */
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 3px solid var(--primary);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 200;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--white);
+      padding: 30px;
+      border-radius: 16px;
+      border: 3px solid var(--primary);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      animation: popupAnim .4s ease;
+    }
+
+    .modal-content h2 {
+      margin: 12px 0;
+      color: var(--primary);
+    }
+
+    .modal-content p {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    @keyframes popupAnim {
+      from {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+     #rocket {
+    position: fixed; /* bay trên màn hình */
+    top: 0;
+    left: 0;
+    width: 200px; /* chỉnh kích thước */
+    height: auto;
+    transition: transform 2s ease-in-out; /* bay mượt */
+    pointer-events: none;
+  }
+
+     .decor-left, .decor-right {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: -1; /* cho nằm sau giao diện chính */
+    opacity: 0.9;
+  }
+
+  .decor-left {
+    left: 20px;
+  }
+
+  .decor-right {
+    right: 20px;
+  }
+
+  .decor-left img, .decor-right img {
+    max-height: 300px; /* chỉnh kích thước cho to vừa ý */
+  }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="logo"><img src="img/logo/logo1.png" alt="" width="170px"></div>
+      <nav class="nav" id="mainNav">
+        <a href="#">Đồng hồ</a>
+        <div class="dropdown">
+          <a href="#">Ngẫu nhiên ▾</a>
+          <div class="dropdown-menu">
+            <a href="#">Đua Leco</a>
+            <a href="html/random.html">Vòng quay</a>
+
+          </div>
+        </div>
+      </nav>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Cột trái: cài đặt -->
+    <section class="card">
+      <h1>⚙️ Cài đặt</h1>
+      <button class="tab-btn active" data-tab="clock">Đồng hồ</button>
+      <button class="tab-btn" data-tab="countdown">Đếm ngược</button>
+
+      <button class="tab-btn" data-tab="stopwatch">Bấm giờ</button>
+
+      <div class="controls" id="controls"></div>
+    </section>
+
+    <!-- Cột phải: kết quả -->
+    <!-- Hiển thị kết quả -->
+    <section class="card">
+      <h1>⏰ Hiển thị</h1>
+      <div class="circle-timer">
+        <div class="circle-text" id="display">00:00:00</div>
+      </div>
+    </section>
+
+    <!-- Popup thông báo -->
+    <div id="notifyModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" id="closeNotify">&times;</span>
+        <img src="img/logo/leco speak.png" alt="icon" style="width:150px;height:auto;margin-bottom:10px;">
+        <h2>🎉 Thông báo 🎉</h2>
+        <p id="notifyText"></p>
+        <button class="btn primary" id="stopSoundBtn">Tắt âm thanh</button>
+      </div>
+    </div>
+
+    <audio id="alarmSound" src="sound/ringtone-020-365650.mp3" preload="auto"></audio>
+    <script>
+      const modal = document.getElementById("notifyModal");
+      const notifyText = document.getElementById("notifyText");
+      const alarmSound = document.getElementById("alarmSound");
+
+      function showNotify(message) {
+        notifyText.textContent = message;
+        modal.style.display = "flex";
+        alarmSound.currentTime = 0;
+        alarmSound.play();
+      }
+
+      // Đóng popup và tắt âm thanh
+      document.getElementById("closeNotify").onclick = closeNotify;
+      document.getElementById("stopSoundBtn").onclick = closeNotify;
+      window.onclick = (e) => { if (e.target === modal) closeNotify(); };
+
+      function closeNotify() {
+        modal.style.display = "none";
+        alarmSound.pause();
+      }
+
+    </script>
+   <img id="rocket" src="img/masco/Asset 6 (2).png" alt="Rocket" />
+
+<script>
+  const rocket = document.getElementById("rocket");
+  let facingRight = true;
+
+  function flyRandom() {
+    const margin = 20; // cách mép màn hình
+    const maxX = window.innerWidth - rocket.offsetWidth - margin;
+    const maxY = window.innerHeight - rocket.offsetHeight - margin;
+
+    // random trong phạm vi an toàn
+    const x = margin + Math.random() * maxX;
+    const y = margin + Math.random() * maxY;
+
+    // kiểm tra hướng bay
+    if (
+      (x < rocket.offsetLeft && facingRight) ||
+      (x > rocket.offsetLeft && !facingRight)
+    ) {
+      facingRight = !facingRight;
+    }
+
+    const flip = facingRight ? 1 : -1;
+    rocket.style.transform = `translate(${x}px, ${y}px) scaleX(${flip})`;
+  }
+
+  setInterval(flyRandom, 3000);
+  flyRandom();
+</script>
+
+  <div class="decor-left">
+  <img src="img/masco/Asset 4.png" alt="Mascot trái">
+</div>
+<div class="decor-right">
+  <img src="img/masco/Asset 6.png" alt="Mascot phải">
+</div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const controls = document.getElementById("controls");
+    let currentTab = "clock";
+
+    /* Đồng hồ */
+    function showClock() {
+      controls.innerHTML = "<p>Đồng hồ hiện tại, không cần cài đặt.</p>";
+      function update() {
+        if (currentTab !== "clock") return;
+        display.textContent = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+      }
+      update(); setInterval(update, 1000);
+    }
+
+
+    /* Đếm ngược */
+    function showCountdown() {
+      controls.innerHTML = `
+    <p>Nhập thời gian muốn đếm ngược:</p>
+    <div style="display:flex;gap:10px;">
+      <input type="number" id="cdHours" placeholder="Giờ" min="0" style="flex:1">
+      <input type="number" id="cdMinutes" placeholder="Phút" min="0" max="59" style="flex:1">
+      <input type="number" id="cdSeconds" placeholder="Giây" min="0" max="59" style="flex:1">
+    </div>
+    <button class="btn primary" id="startCD">Bắt đầu</button>
+    <button class="btn" id="stopCD">Dừng</button>
+    <button class="btn" id="resetCD">Đặt lại</button>`;
+
+      let cdInterval;
+      let remaining = 0;
+      let initialTime = 0; // lưu thời gian ban đầu để reset
+
+      function formatTime(secs) {
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        const s = secs % 60;
+        return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+      }
+
+      // hiển thị mặc định
+      display.textContent = "00:00:00";
+
+      document.getElementById("startCD").onclick = () => {
+        const h = parseInt(document.getElementById("cdHours").value) || 0;
+        const m = parseInt(document.getElementById("cdMinutes").value) || 0;
+        const s = parseInt(document.getElementById("cdSeconds").value) || 0;
+        initialTime = h * 3600 + m * 60 + s; // lưu lại để reset
+        remaining = initialTime;
+        if (remaining <= 0) { alert("Vui lòng nhập thời gian hợp lệ!"); return; }
+        clearInterval(cdInterval);
+        display.textContent = formatTime(remaining);
+        cdInterval = setInterval(() => {
+          if (remaining <= 0) {
+            clearInterval(cdInterval);
+            display.textContent = "00:00:00";
+            showNotify("⏳ Hết giờ!");;
+          } else {
+            display.textContent = formatTime(remaining);
+            remaining--;
+          }
+        }, 1000);
+      };
+
+      document.getElementById("stopCD").onclick = () => clearInterval(cdInterval);
+
+      document.getElementById("resetCD").onclick = () => {
+        clearInterval(cdInterval);
+        remaining = initialTime; // quay về thời gian ban đầu
+        display.textContent = formatTime(remaining > 0 ? remaining : 0);
+      };
+
+
+    }
+
+    // Ví dụ update progress khi đếm ngược
+    function updateCircle(percent) {
+      const circle = document.getElementById("progress");
+      const length = 2 * Math.PI * 100; // chu vi = 2πr (r=100)
+      circle.setAttribute("stroke-dasharray", length);
+      circle.setAttribute("stroke-dashoffset", length * (1 - percent));
+    }
+
+
+    /* Báo thức */
+    /* Báo thức */
+    function showAlarm() {
+      controls.innerHTML = `
+    <input type="time" id="alarmInput">
+    <button class="btn primary" id="setAlarm">Đặt báo thức</button>
+    <ul id="alarmList" style="margin-top:10px;list-style:none;padding:0;"></ul>
+  `;
+
+      let alarms = [];
+
+      function renderAlarms() {
+        const list = document.getElementById("alarmList");
+        list.innerHTML = "";
+        if (alarms.length === 0) {
+          list.innerHTML = "<li style='color:#666'>(Chưa có báo thức)</li>";
+          return;
+        }
+        alarms.forEach((t, i) => {
+          const li = document.createElement("li");
+          li.style.margin = "5px 0";
+          li.innerHTML = `⏰ ${t} 
+        <button class="btn" style="padding:2px 6px;font-size:12px;" data-i="${i}">X</button>`;
+          list.appendChild(li);
+        });
+        // gán sự kiện xóa
+        list.querySelectorAll("button").forEach(btn => {
+          btn.onclick = () => {
+            alarms.splice(btn.dataset.i, 1);
+            renderAlarms();
+          };
+        });
+      }
+
+      document.getElementById("setAlarm").onclick = () => {
+        const time = document.getElementById("alarmInput").value;
+        if (!time) { alert("Chọn giờ trước!"); return; }
+        if (!alarms.includes(time)) {
+          alarms.push(time);
+          renderAlarms();
+        }
+      };
+
+      // Kiểm tra báo thức mỗi giây
+      setInterval(() => {
+        if (currentTab !== "alarm" || alarms.length === 0) return;
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const nowStr = `${h}:${m}`;
+        if (alarms.includes(nowStr)) {
+          showNotify("🔔 Báo thức lúc " + nowStr);
+          // Xóa báo thức đã kêu
+          alarms = alarms.filter(a => a !== nowStr);
+          renderAlarms();
+        }
+      }, 1000);
+
+      renderAlarms();
+    }
+
+    /* Bấm giờ */
+    function showStopwatch() {
+      controls.innerHTML = `
+    <button class="btn primary" id="startSW">Bắt đầu</button>
+    <button class="btn" id="stopSW">Dừng</button>
+    <button class="btn" id="resetSW">Đặt lại</button>`;
+      let swInt, start = 0, elapsed = 0;
+      function update() {
+        const t = Date.now() - start + elapsed;
+        const m = Math.floor(t / 60000);
+        const s = Math.floor((t % 60000) / 1000);
+        const ms = Math.floor((t % 1000) / 100);
+        display.textContent = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}.${ms}`;
+      }
+      document.getElementById("startSW").onclick = () => {
+        if (swInt) return;
+        start = Date.now();
+        swInt = setInterval(update, 100);
+      };
+      document.getElementById("stopSW").onclick = () => {
+        if (swInt) { clearInterval(swInt); swInt = null; elapsed += Date.now() - start; }
+      };
+      document.getElementById("resetSW").onclick = () => {
+        clearInterval(swInt); swInt = null; elapsed = 0;
+        display.textContent = "00:00.0";
+      };
+    }
+
+    /* Tab switch */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add("active");
+      if (tab === "clock") showClock();
+      if (tab === "countdown") showCountdown();
+      if (tab === "alarm") showAlarm();
+      if (tab === "stopwatch") showStopwatch();
+    }
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    /* init */
+    showClock();
+  </script>
+</body>
+
+</html>
